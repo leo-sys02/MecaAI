@@ -908,7 +908,7 @@ async function obtenirReponseMecaAI(messages) {
     throw new Error("Aucun message à envoyer. Écris une question avant d'envoyer.");
   }
 
-  const reponse = await fetch('http://127.0.0.1:5000/api/chat', {
+ const reponse = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ history })
