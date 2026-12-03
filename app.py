@@ -1,4 +1,5 @@
-from flask import Flask, request, jsonify
+
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
 from groq import Groq
@@ -6,6 +7,8 @@ import os
 import traceback
 
 load_dotenv()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 
@@ -19,7 +22,7 @@ CORS(app, origins=[
 api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
-    raise RuntimeError("GROQ_API_KEY introuvable dans le fichier .env")
+    raise RuntimeError("GROQ_API_KEY introuvable dans les variables d'environnement")
 
 client = Groq(api_key=api_key)
 
@@ -44,11 +47,13 @@ Règles :
 """
 
 
+# PAGE PRINCIPALE
 @app.route("/")
 def home():
-    return "Serveur MecaAI actif !"
+    return send_from_directory(BASE_DIR, "index.html")
 
 
+# API DE DISCUSSION
 @app.route("/api/chat", methods=["POST"])
 def chat():
     data = request.get_json(silent=True) or {}
@@ -105,7 +110,6 @@ def chat():
         texte = response.choices[0].message.content
 
         if not texte:
-            print("Groq a renvoyé un texte vide.", flush=True)
             return jsonify({"error": "Réponse vide de Groq"}), 502
 
         print("Groq a répondu correctement !", flush=True)
@@ -124,5 +128,5 @@ def chat():
 
 
 if __name__ == "__main__":
-    print("Lancement du serveur MecaAI...", flush=True)
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
